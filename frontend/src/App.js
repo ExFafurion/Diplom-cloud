@@ -3,9 +3,11 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { Provider, useSelector } from 'react-redux';
 import store from './store';
 import Header from './components/Layout/Header';
+import Footer from './components/Layout/Footer';
 import Login from './components/Auth/Login';
 import Register from './components/Auth/Register';
 import UserList from './components/Admin/UserList';
+import UserDetail from './components/Admin/UserDetail';
 import FileList from './components/Storage/FileList';
 import { getCurrentUser } from './store/authSlice';
 import './App.css';
@@ -26,16 +28,20 @@ function AppContent() {
           <Route path="/login" element={!isAuthenticated ? <Login /> : <Navigate to="/storage" />} />
           <Route path="/register" element={!isAuthenticated ? <Register /> : <Navigate to="/storage" />} />
           <Route 
+            path="/admin/users/:userId"
+            element={isAuthenticated && user?.is_admin ? <UserDetail /> : <Navigate to="/login" />} />
+          <Route 
             path="/admin" 
             element={isAuthenticated && user?.is_admin ? <UserList /> : <Navigate to="/login" />} 
           />
-          <Route 
+          <Route
             path="/storage" 
             element={isAuthenticated ? <FileList /> : <Navigate to="/login" />} 
           />
           <Route path="/" element={<Navigate to="/storage" />} />
         </Routes>
       </main>
+      <Footer />
     </div>
   );
 }

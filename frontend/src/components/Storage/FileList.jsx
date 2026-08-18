@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { fetchFiles, uploadFile, deleteFile, renameFile } from '../../store/storageSlice';
 import FileUpload from './FileUpload';
 import { storageAPI } from '../../services/api';
+import FileActions from './FileActions';
 
 function FileList() {
   const dispatch = useDispatch();
@@ -17,6 +18,20 @@ function FileList() {
   const [message, setMessage] = useState('');
 
   const userId = searchParams.get('user');
+  const handleCopyLink = (specialLink) => {
+    const url = `${window.location.origin}/api/storage/link/${specialLink}/`;
+    copyToClipboard(url);
+  };
+
+  const startRename = (file) => {
+    setEditingFile(file.id);
+    setNewName(file.original_name);
+  };
+
+  const startEditComment = (file) => {
+    setEditingComment(file.id);
+    setNewComment(file.comment || '');
+  };
 
   useEffect(() => {
     dispatch(fetchFiles(userId ? parseInt(userId) : null));
@@ -240,47 +255,17 @@ const fallbackCopy = (text) => {
                       <td>{formatDate(file.upload_date)}</td>
                       <td>{formatDate(file.last_download_date)}</td>
                       <td>
-                        <div style={{ display: 'flex', gap: '5px', flexWrap: 'wrap' }}>
-                          <button
-                            className="btn btn-primary"
-                            onClick={() => handleDownload(file.id, file.original_name)}
-                            style={{ padding: '4px 8px', fontSize: '12px' }}
-                            title="Скачать файл"
-                          >
-                            ⬇
-                          </button>
-                          <button
-                            className="btn btn-primary"
-                            onClick={() => copyToClipboard(
-                              `${window.location.origin}/api/storage/link/${file.special_link}/`
-                            )}
-                            style={{ padding: '4px 8px', fontSize: '12px' }}
-                            title="Копировать ссылку"
-                          >
-                            🔗
-                          </button>
-                          <button
-                            className="btn btn-primary"
-                            onClick={() => {
-                              setEditingFile(file.id);
-                              setNewName(file.original_name);
-                            }}
-                            style={{ padding: '4px 8px', fontSize: '12px' }}
-                            title="Переименовать"
-                          >
-                            ✏️
-                          </button>
-                          <button
-                            className="btn btn-danger"
-                            onClick={() => handleDelete(file.id, file.original_name)}
-                            style={{ padding: '4px 8px', fontSize: '12px' }}
-                            title="Удалить"
-                          >
-                            🗑
-                          </button>
-                        </div>
+                        <FileActions
+                          file={file}
+                          onDownload={handleDownload}
+                          onCopyLink={handleCopyLink}
+                          onRename={startRename}
+                          onDelete={handleDelete}
+                          onEditComment={startEditComment}
+                        />
                       </td>
                     </tr>
+
                   ))}
                 </tbody>
               </table>

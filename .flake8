@@ -1,0 +1,9 @@
+[flake8]
+exclude =
+    .git,
+    .ruff_cache,
+    venv,
+    __pycache__,
+    migrations,
+    frontend/node_modules
+max-line-length = 88

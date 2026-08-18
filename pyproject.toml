@@ -1,0 +1,21 @@
+[tool.black]
+extend-exclude = '''
+/(
+    \.git
+  | \.ruff_cache
+  | venv
+  | __pycache__
+  | migrations
+  | frontend/node_modules
+)/
+'''
+
+[tool.ruff]
+exclude = [
+    ".git",
+    ".ruff_cache",
+    "venv",
+    "__pycache__",
+    "migrations",
+    "frontend/node_modules",
+]

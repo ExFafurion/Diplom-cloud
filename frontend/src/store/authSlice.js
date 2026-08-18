@@ -1,24 +1,44 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { authAPI } from '../services/api';
 
-export const login = createAsyncThunk('auth/login', async (credentials) => {
-  const response = await authAPI.login(credentials);
-  return response.data;
-});
+export const login = createAsyncThunk(
+  'auth/login',
+  async (credentials, { rejectWithValue }) => {
+    try {
+      const response = await authAPI.login(credentials);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
 
-export const register = createAsyncThunk('auth/register', async (userData) => {
-  const response = await authAPI.register(userData);
-  return response.data;
-});
+export const register = createAsyncThunk(
+  'auth/register',
+  async (userData, { rejectWithValue }) => {
+    try {
+      const response = await authAPI.register(userData);
+      return response.data;
+    } catch (error) {
+      return rejectWithValue(error.response?.data || error.message);
+    }
+  }
+);
 
-export const logout = createAsyncThunk('auth/logout', async () => {
-  await authAPI.logout();
-});
+export const logout = createAsyncThunk(
+  'auth/logout',
+  async () => {
+    await authAPI.logout();
+  }
+);
 
-export const getCurrentUser = createAsyncThunk('auth/getCurrentUser', async () => {
-  const response = await authAPI.getCurrentUser();
-  return response.data;
-});
+export const getCurrentUser = createAsyncThunk(
+  'auth/getCurrentUser',
+  async () => {
+    const response = await authAPI.getCurrentUser();
+    return response.data;
+  }
+);
 
 const authSlice = createSlice({
   name: 'auth',
@@ -46,7 +66,7 @@ const authSlice = createSlice({
       })
       .addCase(login.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message;
+        state.error = action.payload || action.error.message;
       })
       .addCase(register.pending, (state) => {
         state.loading = true;
@@ -59,7 +79,7 @@ const authSlice = createSlice({
       })
       .addCase(register.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.error.message;
+        state.error = action.payload || action.error.message;
       })
       .addCase(logout.fulfilled, (state) => {
         state.user = null;
